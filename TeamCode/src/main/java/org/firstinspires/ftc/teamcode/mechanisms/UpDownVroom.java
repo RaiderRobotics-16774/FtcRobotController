@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class UpDownVroom {
@@ -11,6 +12,7 @@ public class UpDownVroom {
         try {
             motor = hwMap.get(DcMotor.class, "UpAndDown");
             if (motor != null) {
+                motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
                 motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             }
         } catch (Exception ignored) {
@@ -24,4 +26,22 @@ public class UpDownVroom {
         }
     }
 
+    public int getCurrentPosition() {
+        return motor != null ? motor.getCurrentPosition() : 0;
+    }
+
+    public double getRPM() {
+        return getRPM(537.7);
+    }
+
+    public double getRPM(double cpr) {
+        if (motor instanceof DcMotorEx && cpr > 0) {
+            return (((DcMotorEx) motor).getVelocity() / cpr) * 60.0;
+        }
+        return 0.0;
+    }
+
+    public DcMotor getMotor() {
+        return motor;
+    }
 }

@@ -4,6 +4,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -35,28 +36,32 @@ public class OneBigCode_Ru extends OpMode {
         backLeftDrive = getDcMotor("backLeftDrive", "Back_Left", "back_left_motor", "BL");
         backRightDrive = getDcMotor("backRightDrive", "Back_Right", "back_right_motor", "BR");
 
-        // Reverse left motors
+        // Reverse left motors and reset drive motor encoders
         if (backLeftDrive != null) {
             backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+            backLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             backLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
         if (frontLeftDrive != null) {
             frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+            frontLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
         if (frontRightDrive != null) {
+            frontRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
         if (backRightDrive != null) {
+            backRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             backRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        // Initialize IMU safely
-        try {;
+        //Initialize IMU safely
+        try {
             RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
                     RevHubOrientationOnRobot.LogoFacingDirection.FORWARD;
             RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
@@ -100,28 +105,29 @@ public class OneBigCode_Ru extends OpMode {
         //   LT = UpAndDown negative       RT = UpAndDown positive
         // Change this map with the team before changing the code below.
 
-        // Bench Motor ("silly"): LB = forward, RB = back
-        if (gamepad2.left_bumper) {
+        // Bench Motor intake ("silly"): B = forward
+        if (gamepad2.b) {
+            bench.setServoRot(-1.0);
             bench.setMotorSpeed(-1.0);   // same direction A used to run it
-        } else if (gamepad2.right_bumper) {
-            bench.setMotorSpeed(1.0);
-        } else {
+        } else
             bench.setMotorSpeed(0);
-        }
+
 
         // Bench Servo ("servo_rot"): A = forward, B = back
-        if (gamepad2.a) {
+//        if (gamepad2.b)
+        {
+
+        }
+        if (gamepad2.left_bumper) {
             bench.setServoRot(1.0);
-//        } else if (gamepad2.) {
-            bench.setServoRot(-1.0);
         } else {
             bench.setServoRot(0);
         }
 
         // UpDown Motor ("UpAndDown")
-        if (gamepad2.dpad_down) {
+        if (gamepad1.dpad_down) {
             upDown.setMotorSpeed(-0.3);
-        } else if (gamepad2.dpad_up) {
+        } else if (gamepad1.dpad_up) {
             upDown.setMotorSpeed(0.3);
         } else {
             upDown.setMotorSpeed(0);
@@ -129,12 +135,14 @@ public class OneBigCode_Ru extends OpMode {
 
         // BigWheel Motor ("massive_wheel")
         // Hold B = forward, let go = stop. No reverse. (If it spins the wrong way, change 1.0 to -1.0.)
-        if (gamepad2.b) {
-            bigWheel.setMotorSpeed(-0.7);
+        if (gamepad2.y) {
+            bigWheel.setMotorSpeed(-0.8);
             telemetry.addData("BigWheel", "ON");
+        } else if (gamepad2.right_bumper) {
+            bigWheel.setMotorSpeed(0.3);
+            telemetry.addData("BigWheel", "OFF");
         } else {
             bigWheel.setMotorSpeed(0);
-            telemetry.addData("BigWheel", "OFF");
         }
 
         // Bench Feed Servo ("servo_feed")
@@ -142,18 +150,31 @@ public class OneBigCode_Ru extends OpMode {
         bench.setServoFeed(gamepad2.dpad_left);
         telemetry.addData("servo_feed", "%s  %s", bench.servoFeedStatus(), gamepad2.dpad_right ? "FEEDING" : "rest");
 
-            // --- Telemetry ---
+        // --- Telemetry ---
         telemetry.addData("Status", "Running");
         if (imu != null) {
             telemetry.addData("Heading", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
         } else {
             telemetry.addData("Heading", "IMU unavailable");
         }
-        telemetry.addData("Encoders", "FL:%d FR:%d BL:%d BR:%d",
+        telemetry.addData("Drive RPM", "FL:%.0f FR:%.0f BL:%.0f BR:%.0f",
+                getRPM(frontLeftDrive),
+                getRPM(frontRightDrive),
+                getRPM(backLeftDrive),
+                getRPM(backRightDrive));
+        telemetry.addData("Drive Encoders", "FL:%d FR:%d BL:%d BR:%d",
                 frontLeftDrive != null ? frontLeftDrive.getCurrentPosition() : 0,
                 frontRightDrive != null ? frontRightDrive.getCurrentPosition() : 0,
                 backLeftDrive != null ? backLeftDrive.getCurrentPosition() : 0,
                 backRightDrive != null ? backRightDrive.getCurrentPosition() : 0);
+        telemetry.addData("Mech RPM", "Bench:%.0f UpDown:%.0f BigWheel:%.0f",
+                bench.getRPM(),
+                upDown.getRPM(),
+                bigWheel.getRPM());
+        telemetry.addData("Mech Encoders", "Bench:%d UpDown:%d BigWheel:%d",
+                bench.getCurrentPosition(),
+                upDown.getCurrentPosition(),
+                bigWheel.getCurrentPosition());
         telemetry.update();
     }
 
@@ -200,5 +221,17 @@ public class OneBigCode_Ru extends OpMode {
         }
         return null;
     }
+
+    private double getRPM(DcMotor motor) {
+        return getRPM(motor, 537.7);
+    }
+
+    private double getRPM(DcMotor motor, double cpr) {
+        if (motor instanceof DcMotorEx && cpr > 0) {
+            return (((DcMotorEx) motor).getVelocity() / cpr) * 60.0;
+        }
+        return 0.0;
+    }
 }
+
 

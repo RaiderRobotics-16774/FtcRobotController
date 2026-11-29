@@ -4,6 +4,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -35,22 +36,26 @@ public class OneBigCode extends OpMode {
         backLeftDrive = getDcMotor("backLeftDrive", "Back_Left", "back_left_motor", "BL");
         backRightDrive = getDcMotor("backRightDrive", "Back_Right", "back_right_motor", "BR");
 
-        // Reverse left motors
+        // Reverse left motors and reset drive motor encoders
         if (backLeftDrive != null) {
             backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+            backLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             backLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
         if (frontLeftDrive != null) {
             frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+            frontLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
         if (frontRightDrive != null) {
+            frontRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
         if (backRightDrive != null) {
+            backRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             backRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
@@ -130,7 +135,7 @@ public class OneBigCode extends OpMode {
         // BigWheel Motor ("massive_wheel")
         // Hold Y = forward, let go = stop. No reverse. (If it spins the wrong way, change 1.0 to -1.0.)
         if (gamepad2.y) {
-            bigWheel.setMotorSpeed(1.0);
+            bigWheel.setMotorSpeed(0.7);
             telemetry.addData("BigWheel", "ON");
         } else {
             bigWheel.setMotorSpeed(0);
@@ -149,11 +154,24 @@ public class OneBigCode extends OpMode {
         } else {
             telemetry.addData("Heading", "IMU unavailable");
         }
-        telemetry.addData("Encoders", "FL:%d FR:%d BL:%d BR:%d",
+        telemetry.addData("Drive RPM", "FL:%.0f FR:%.0f BL:%.0f BR:%.0f",
+                getRPM(frontLeftDrive),
+                getRPM(frontRightDrive),
+                getRPM(backLeftDrive),
+                getRPM(backRightDrive));
+        telemetry.addData("Drive Encoders", "FL:%d FR:%d BL:%d BR:%d",
                 frontLeftDrive != null ? frontLeftDrive.getCurrentPosition() : 0,
                 frontRightDrive != null ? frontRightDrive.getCurrentPosition() : 0,
                 backLeftDrive != null ? backLeftDrive.getCurrentPosition() : 0,
                 backRightDrive != null ? backRightDrive.getCurrentPosition() : 0);
+        telemetry.addData("Mech RPM", "Bench:%.0f UpDown:%.0f BigWheel:%.0f",
+                bench.getRPM(),
+                upDown.getRPM(),
+                bigWheel.getRPM());
+        telemetry.addData("Mech Encoders", "Bench:%d UpDown:%d BigWheel:%d",
+                bench.getCurrentPosition(),
+                upDown.getCurrentPosition(),
+                bigWheel.getCurrentPosition());
         telemetry.update();
     }
 
@@ -199,6 +217,17 @@ public class OneBigCode extends OpMode {
             }
         }
         return null;
+    }
+
+    private double getRPM(DcMotor motor) {
+        return getRPM(motor, 537.7);
+    }
+
+    private double getRPM(DcMotor motor, double cpr) {
+        if (motor instanceof DcMotorEx && cpr > 0) {
+            return (((DcMotorEx) motor).getVelocity() / cpr) * 60.0;
+        }
+        return 0.0;
     }
 }
 
