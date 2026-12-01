@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
 import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
 
-@TeleOp(name = "One Big Code Ru", group = "Robot")
+@TeleOp(name = "One Big Fart", group = "Robot")
 public class OneBigCode_Ru extends OpMode {
     // Drivetrain motors
     private DcMotor frontLeftDrive;
@@ -60,8 +60,8 @@ public class OneBigCode_Ru extends OpMode {
             backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         }
 
-        //Initialize IMU safely
-        try {
+        // Initialize IMU safely
+        try {;
             RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
                     RevHubOrientationOnRobot.LogoFacingDirection.FORWARD;
             RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
@@ -105,36 +105,35 @@ public class OneBigCode_Ru extends OpMode {
         //   LT = UpAndDown negative       RT = UpAndDown positive
         // Change this map with the team before changing the code below.
 
-        // Bench Motor intake ("silly"): B = forward
+        // Bench Motor ("silly"): LB = forward, RB = back
         if (gamepad2.b) {
-            bench.setServoRot(-1.0);
             bench.setMotorSpeed(-1.0);   // same direction A used to run it
-        } else
+        }  {
+            bench.setMotorSpeed(-1.0);
+        }  {
             bench.setMotorSpeed(0);
-
+        }
 
         // Bench Servo ("servo_rot"): A = forward, B = back
-//        if (gamepad2.b)
-        {
-
-        }
         if (gamepad2.left_bumper) {
             bench.setServoRot(1.0);
-        } else {
+        }  {
+
+        }  {
             bench.setServoRot(0);
         }
 
         // UpDown Motor ("UpAndDown")
-        if (gamepad1.dpad_down) {
+        if (gamepad2.dpad_down) {
             upDown.setMotorSpeed(-0.3);
-        } else if (gamepad1.dpad_up) {
+        } else if (gamepad2.dpad_up) {
             upDown.setMotorSpeed(0.3);
         } else {
             upDown.setMotorSpeed(0);
         }
 
         // BigWheel Motor ("massive_wheel")
-        // Hold B = forward, let go = stop. No reverse. (If it spins the wrong way, change 1.0 to -1.0.)
+        // Hold Y = forward, let go = stop. No reverse. (If it spins the wrong way, change 1.0 to -1.0.)
         if (gamepad2.y) {
             bigWheel.setMotorSpeed(-0.8);
             telemetry.addData("BigWheel", "ON");
@@ -146,11 +145,11 @@ public class OneBigCode_Ru extends OpMode {
         }
 
         // Bench Feed Servo ("servo_feed")
-        // Hold dpad_left = feed, dpad_right = back to rest. Tune the numbers at the top of Bench.java.
+        // Hold X = feed, let go = back to rest. Tune the numbers at the top of Bench.java.
         bench.setServoFeed(gamepad2.dpad_left);
         telemetry.addData("servo_feed", "%s  %s", bench.servoFeedStatus(), gamepad2.dpad_right ? "FEEDING" : "rest");
 
-        // --- Telemetry ---
+            // --- Telemetry ---
         telemetry.addData("Status", "Running");
         if (imu != null) {
             telemetry.addData("Heading", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
@@ -233,5 +232,4 @@ public class OneBigCode_Ru extends OpMode {
         return 0.0;
     }
 }
-
 

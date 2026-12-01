@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
 import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
 
-@TeleOp(name = "One Big Code", group = "Robot")
+
 public class OneBigCode extends OpMode {
     // Drivetrain motors
     private DcMotor frontLeftDrive;
