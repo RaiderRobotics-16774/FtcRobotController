@@ -229,8 +229,8 @@ class PinpointOffsets extends TuningOpMode<List<Double>> {
             } else {
                 c.podType.set(podType == PinpointTuner.PodType.SWING_ARM ? GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD : GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
             }
-            c.xPodOffset.set(0.0);
-            c.yPodOffset.set(0.0);
+            c.xPodOffset.set(-0.0);
+            c.yPodOffset.set(-0.0);
             c.globalDistanceUnit.set(DistanceUnit.INCH);
             c.offsetUnits.set(DistanceUnit.INCH);
         });
