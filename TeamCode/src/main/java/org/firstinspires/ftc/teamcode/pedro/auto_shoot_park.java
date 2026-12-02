@@ -36,7 +36,7 @@ public class auto_shoot_park extends OpMode {
     // ---------------- Things you may want to change ----------------
     public static double SPIN_UP_SECONDS = 5.0;
     public static double SHOOT_SECONDS = 10.0;
-    public static double LAUNCHER_POWER = -0.8;   // same as teleop Y button
+    public static double LAUNCHER_POWER = -0.75;   // same as teleop Y button
     public static double SERVO_ROT_POWER = -1.0;  // same as teleop A button
 
     // ---------------- Path from the visualizer ----------------

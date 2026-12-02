@@ -107,9 +107,9 @@ public class OneBigCode extends OpMode {
 
         // Bench Motor ("silly"): LB = forward, RB = back
         if (gamepad2.left_bumper) {
-            bench.setMotorSpeed(-1.0);   // same direction A used to run it
+            bench.setMotorSpeed(-0.6);   // reduced speed to run smoothly without shaking
         } else if (gamepad2.right_bumper) {
-            bench.setMotorSpeed(1.0);
+            bench.setMotorSpeed(0.6);
         } else {
             bench.setMotorSpeed(0);
         }

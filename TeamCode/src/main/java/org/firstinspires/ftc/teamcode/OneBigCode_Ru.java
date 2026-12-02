@@ -28,6 +28,10 @@ public class OneBigCode_Ru extends OpMode {
     private final UpDownVroom upDown = new UpDownVroom();
     private final BigWheel bigWheel = new BigWheel();
 
+    // BigWheel toggle state tracking
+    private boolean bigWheelOn = false;
+    private boolean lastGamepad2B = false;
+
     @Override
     public void init() {
         // Initialize drivetrain motors with fallbacks for alternative naming conventions
@@ -61,7 +65,7 @@ public class OneBigCode_Ru extends OpMode {
         }
 
         // Initialize IMU safely
-        try {;
+        try {
             RevHubOrientationOnRobot.LogoFacingDirection logoDirection =
                     RevHubOrientationOnRobot.LogoFacingDirection.FORWARD;
             RevHubOrientationOnRobot.UsbFacingDirection usbDirection =
@@ -78,6 +82,10 @@ public class OneBigCode_Ru extends OpMode {
         bench.init(hardwareMap);
         upDown.init(hardwareMap);
         bigWheel.init(hardwareMap);
+
+        // Reset toggle state
+        bigWheelOn = false;
+        lastGamepad2B = false;
     }
 
     @Override
@@ -98,28 +106,26 @@ public class OneBigCode_Ru extends OpMode {
         }
 
         // --- Mechanism Logic (Gamepad 2) ---
-        // CONTROLLER MAP (gamepad 2) -- hold the button, let go = stop
-        //   A  = servo_rot forward        B  = servo_rot back
-        //   X  = servo_feed forward       Y  = big wheel forward
+        // CONTROLLER MAP (gamepad 2)
+        //   A  = servo_rot forward        B  = big wheel toggle (ON/OFF)
+        //   X  = servo_rot back           dpad_left = servo_feed
         //   LB = silly forward            RB = silly back
-        //   LT = UpAndDown negative       RT = UpAndDown positive
+        //   dpad_down = UpAndDown down    dpad_up = UpAndDown up
         // Change this map with the team before changing the code below.
 
         // Bench Motor ("silly"): LB = forward, RB = back
-        if (gamepad2.b) {
-            bench.setMotorSpeed(-1.0);   // same direction A used to run it
-        }  {
-            bench.setMotorSpeed(-1.0);
-        }  {
+        if (gamepad2.left_bumper) {
+            bench.setMotorSpeed(-0.6);   // reduced speed to run smoothly without shaking
+        } else {
             bench.setMotorSpeed(0);
         }
 
         // Bench Servo ("servo_rot"): A = forward, B = back
-        if (gamepad2.left_bumper) {
+        if (gamepad2.x) {
+            bench.setServoRot(-1.0);
+        } else if (gamepad2.a) {
             bench.setServoRot(1.0);
-        }  {
-
-        }  {
+        } else {
             bench.setServoRot(0);
         }
 
@@ -133,21 +139,24 @@ public class OneBigCode_Ru extends OpMode {
         }
 
         // BigWheel Motor ("massive_wheel")
-        // Hold Y = forward, let go = stop. No reverse. (If it spins the wrong way, change 1.0 to -1.0.)
-        if (gamepad2.y) {
-            bigWheel.setMotorSpeed(-0.8);
+        boolean currentGamepad2B = gamepad2.b;
+        if (currentGamepad2B && !lastGamepad2B) {
+            bigWheelOn = !bigWheelOn;
+        }
+        lastGamepad2B = currentGamepad2B;
+
+        if (bigWheelOn) {
+            bigWheel.setMotorSpeed(-0.73);
             telemetry.addData("BigWheel", "ON");
-        } else if (gamepad2.right_bumper) {
-            bigWheel.setMotorSpeed(0.3);
-            telemetry.addData("BigWheel", "OFF");
         } else {
             bigWheel.setMotorSpeed(0);
+            telemetry.addData("BigWheel", "OFF");
         }
 
         // Bench Feed Servo ("servo_feed")
         // Hold X = feed, let go = back to rest. Tune the numbers at the top of Bench.java.
         bench.setServoFeed(gamepad2.dpad_left);
-        telemetry.addData("servo_feed", "%s  %s", bench.servoFeedStatus(), gamepad2.dpad_right ? "FEEDING" : "rest");
+        telemetry.addData("servo_feed", "%s  %s", bench.servoFeedStatus(), gamepad2.dpad_left ? "FEEDING" : "rest");
 
             // --- Telemetry ---
         telemetry.addData("Status", "Running");

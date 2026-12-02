@@ -14,6 +14,7 @@ public class UpDownVroom {
             if (motor != null) {
                 motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
                 motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             }
         } catch (Exception ignored) {
             motor = null;
