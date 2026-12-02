@@ -7,6 +7,8 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
@@ -55,7 +57,34 @@ public class auto_shoot_park extends OpMode {
 
     private Follower follower;
     private final BigWheel launcher = new BigWheel();
-    private final Bench bench = new Bench();
+    private final Bench bench = new Bench();   // used for servo_feed
+
+    // servo_rot is looked up here (not in Bench) so it works whether the robot
+    // config lists it as a "Continuous Rotation Servo" or a regular "Servo".
+    private CRServo servoRotCR;
+    private Servo servoRotPos;
+
+    private void initServoRot() {
+        try { servoRotCR = hardwareMap.get(CRServo.class, "servo_rot"); } catch (Exception e) { servoRotCR = null; }
+        if (servoRotCR == null) {
+            try { servoRotPos = hardwareMap.get(Servo.class, "servo_rot"); } catch (Exception e) { servoRotPos = null; }
+        }
+    }
+
+    /** power -1..1. For a CR servo set up as a regular Servo, 0.5 = stop, 1.0 = full one way. */
+    private void setServoRot(double power) {
+        if (servoRotCR != null) {
+            servoRotCR.setPower(power);
+        } else if (servoRotPos != null) {
+            servoRotPos.setPosition(0.5 + power / 2.0);
+        }
+    }
+
+    private String servoRotStatus() {
+        if (servoRotCR != null) return "CR Servo";
+        if (servoRotPos != null) return "Servo (used as CR)";
+        return "NOT FOUND (check config name servo_rot)";
+    }
 
     private void setState(State s) {
         state = s;
@@ -71,7 +100,7 @@ public class auto_shoot_park extends OpMode {
 
     private void shooterOff() {
         launcher.setMotorSpeed(0);
-        bench.setServoRot(0);
+        setServoRot(0);
         bench.setServoFeed(false);
     }
 
@@ -80,12 +109,14 @@ public class auto_shoot_park extends OpMode {
         follower = Constants.create(hardwareMap);
         launcher.init(hardwareMap);
         bench.init(hardwareMap);
+        initServoRot();
         buildPaths();
         follower.setPose(startPose);
         shooterOff();
 
         if (launcher.getMotor() == null) telemetry.addLine("WARNING: massive_wheel not found");
         telemetry.addData("servo_feed", bench.servoFeedStatus());
+        telemetry.addData("servo_rot", servoRotStatus());
         telemetry.addLine("Place robot at (56, 8) facing 90 deg, 4 pollen loaded.");
         telemetry.update();
     }
@@ -112,7 +143,7 @@ public class auto_shoot_park extends OpMode {
 
             case SHOOT:
                 launcher.setMotorSpeed(LAUNCHER_POWER);
-                bench.setServoRot(SERVO_ROT_POWER);
+                setServoRot(SERVO_ROT_POWER);
                 bench.setServoFeed(true);
                 if (stateTimer.seconds() >= SHOOT_SECONDS) {
                     shooterOff();
@@ -156,6 +187,7 @@ public class auto_shoot_park extends OpMode {
         Pose pose = follower.pose();
         telemetry.addData("State", "%s  (%.1f s)", state, stateTimer.seconds());
         telemetry.addData("Launcher RPM", "%.0f", launcher.getRPM());
+        telemetry.addData("servo_rot", "%s  %s", servoRotStatus(), state == State.SHOOT ? "ON" : "off");
         telemetry.addData("X / Y (in)", "%.1f / %.1f", pose.x(), pose.y());
         telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(pose.heading()));
         telemetry.update();
