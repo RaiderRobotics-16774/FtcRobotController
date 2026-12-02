@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
  *      Pedro Pathing Visualizer (visualizer.pedropathing.com).
  *
  * Coordinates are the visualizer's field coordinates (inches, 0-144).
- * Start: (56, 8) facing 90 degrees. Every path keeps the robot facing 90.
+ * Start: (56, 8) facing 270 degrees. Every path keeps the robot facing 270.
  *
  * Launcher and servo powers match the teleop (OneBigCode):
  *   gamepad2 Y = massive_wheel 0.7, A = servo_rot 1.0, X = servo_feed on.
@@ -40,7 +40,7 @@ public class auto_shoot_park extends OpMode {
     public static double SERVO_ROT_POWER = 1.0;  // same as teleop A button
 
     // ---------------- Path from the visualizer ----------------
-    private static final double HEADING = Math.toRadians(90);
+    private static final double HEADING = Math.toRadians(270);
     private final Pose startPose = new Pose(56.0, 8.0, HEADING);
     private final Pose p1End     = new Pose(33.38, 15.02, HEADING);  // Path 1
     private final Pose p2End     = new Pose(29.99, 58.15, HEADING);  // Path 2
@@ -117,7 +117,7 @@ public class auto_shoot_park extends OpMode {
         if (launcher.getMotor() == null) telemetry.addLine("WARNING: massive_wheel not found");
         telemetry.addData("servo_feed", bench.servoFeedStatus());
         telemetry.addData("servo_rot", servoRotStatus());
-        telemetry.addLine("Place robot at (56, 8) facing 90 deg, 4 pollen loaded.");
+        telemetry.addLine("Place robot at (56, 8) facing 270 deg, 4 pollen loaded.");
         telemetry.update();
     }
 
