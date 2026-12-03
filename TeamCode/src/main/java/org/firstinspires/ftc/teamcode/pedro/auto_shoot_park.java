@@ -30,7 +30,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
  * Launcher and servo powers match the teleop (OneBigCode):
  *   gamepad2 Y = massive_wheel 0.7, A = servo_rot 1.0, X = servo_feed on.
  */
-@Autonomous(name = "auto_shoot_park", group = "Pedro")
+@Autonomous(name = "Main Auto Great", group = "Pedro")
 public class auto_shoot_park extends OpMode {
 
     // ---------------- Things you may want to change ----------------
