@@ -13,11 +13,14 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
+import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
 
 /**
  * auto_shoot_park
  *
  * What it does:
+ *   0. LOWER (3.5 s): as soon as Start is pressed, "UpAndDown" lowers at the
+ *      teleop speed. This runs on its own timer, at the same time as spin-up.
  *   1. SPIN UP (5 s): the launcher ("massive_wheel") gets up to speed.
  *   2. SHOOT  (10 s): servo_rot and servo_feed run to fire the 4 preloaded
  *      pollen. The launcher keeps spinning the whole time.
@@ -38,6 +41,8 @@ public class auto_shoot_park extends OpMode {
     public static double SHOOT_SECONDS = 10.0;
     public static double LAUNCHER_POWER = -0.75;   // same as teleop Y button
     public static double SERVO_ROT_POWER = -1.0;  // same as teleop A button
+    public static double LOWER_SECONDS = 3.5;
+    public static double LOWER_POWER = -0.3;      // same as teleop UpAndDown down (OneBigCode LT)
 
     // ---------------- Path from the visualizer ----------------
     private static final double HEADING = Math.toRadians(270);
@@ -58,6 +63,9 @@ public class auto_shoot_park extends OpMode {
     private Follower follower;
     private final BigWheel launcher = new BigWheel();
     private final Bench bench = new Bench();   // used for servo_feed
+    private final UpDownVroom upDown = new UpDownVroom();
+    private final ElapsedTime lowerTimer = new ElapsedTime();
+    private boolean lowering = false;
 
     // servo_rot is looked up here (not in Bench) so it works whether the robot
     // config lists it as a "Continuous Rotation Servo" or a regular "Servo".
@@ -109,12 +117,15 @@ public class auto_shoot_park extends OpMode {
         follower = Constants.create(hardwareMap);
         launcher.init(hardwareMap);
         bench.init(hardwareMap);
+        upDown.init(hardwareMap);
+        upDown.setMotorSpeed(0);
         initServoRot();
         buildPaths();
         follower.setPose(startPose);
         shooterOff();
 
         if (launcher.getMotor() == null) telemetry.addLine("WARNING: massive_wheel not found");
+        if (upDown.getMotor() == null) telemetry.addLine("WARNING: UpAndDown not found");
         telemetry.addData("servo_feed", bench.servoFeedStatus());
         telemetry.addData("servo_rot", servoRotStatus());
         telemetry.addLine("Place robot at (56, 8) facing 270 deg, 4 pollen loaded.");
@@ -124,6 +135,9 @@ public class auto_shoot_park extends OpMode {
     @Override
     public void start() {
         follower.setPose(startPose);
+        upDown.setMotorSpeed(LOWER_POWER);   // start lowering right away
+        lowering = true;
+        lowerTimer.reset();
         launcher.setMotorSpeed(LAUNCHER_POWER);
         setState(State.SPIN_UP);
     }
@@ -132,6 +146,12 @@ public class auto_shoot_park extends OpMode {
     public void loop() {
         // Runs every loop so Pedro holds the start spot while shooting.
         follower.update();
+
+        // Lower UpAndDown for LOWER_SECONDS after Start, independent of the state below.
+        if (lowering && lowerTimer.seconds() >= LOWER_SECONDS) {
+            upDown.setMotorSpeed(0);
+            lowering = false;
+        }
 
         switch (state) {
             case SPIN_UP:
@@ -186,6 +206,7 @@ public class auto_shoot_park extends OpMode {
 
         Pose pose = follower.pose();
         telemetry.addData("State", "%s  (%.1f s)", state, stateTimer.seconds());
+        telemetry.addData("UpAndDown", lowering ? "LOWERING" : "stopped");
         telemetry.addData("Launcher RPM", "%.0f", launcher.getRPM());
         telemetry.addData("servo_rot", "%s  %s", servoRotStatus(), state == State.SHOOT ? "ON" : "off");
         telemetry.addData("X / Y (in)", "%.1f / %.1f", pose.x(), pose.y());
@@ -196,6 +217,7 @@ public class auto_shoot_park extends OpMode {
     @Override
     public void stop() {
         shooterOff();
+        upDown.setMotorSpeed(0);
         if (follower != null) follower.stop();
     }
 }
