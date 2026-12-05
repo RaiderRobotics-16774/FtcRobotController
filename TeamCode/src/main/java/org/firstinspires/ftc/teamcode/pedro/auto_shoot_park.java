@@ -41,8 +41,8 @@ public class auto_shoot_park extends OpMode {
     public static double SHOOT_SECONDS = 10.0;
     public static double LAUNCHER_POWER = -0.75;   // same as teleop Y button
     public static double SERVO_ROT_POWER = -1.0;  // same as teleop A button
-    public static double LOWER_SECONDS = 3.5;
-    public static double LOWER_POWER = -0.3;      // same as teleop UpAndDown down (OneBigCode LT)
+    public static double LOWER_SECONDS = 4;
+    public static double LOWER_POWER = -0.4;      // same as teleop UpAndDown down (OneBigCode LT)
 
     // ---------------- Path from the visualizer ----------------
     private static final double HEADING = Math.toRadians(270);
