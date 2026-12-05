@@ -51,7 +51,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Bench;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  *
  */
-@TeleOp(name = "Drive And Rotate", group = "Robot")
+//@TeleOp(name = "Drive And Rotate", group = "Robot")
 //@Disabled
 public class DrivePlusRot extends OpMode {
     // This declares the four motors needed

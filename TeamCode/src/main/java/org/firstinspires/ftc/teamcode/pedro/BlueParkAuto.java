@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
  * middle tile seam of that wall, front facing into the field.
  * See ParkAutoBase for the plan, settings, and sensor names.
  */
-@Autonomous(name = "Blue Park Auto", group = "Pedro")
+//@Autonomous(name = "Blue Park Auto", group = "Pedro")
 public class BlueParkAuto extends ParkAutoBase {
     @Override
     protected boolean isRed() {

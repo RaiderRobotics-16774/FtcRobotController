@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.robotcore.internal.hardware.android.GpioPin;
 import org.firstinspires.ftc.teamcode.mechanisms.ServoCodeThing;
 
-@TeleOp
+//@TeleOp
 public class ServoCode extends OpMode {
     ServoCodeThing bench = new ServoCodeThing();
     @Override

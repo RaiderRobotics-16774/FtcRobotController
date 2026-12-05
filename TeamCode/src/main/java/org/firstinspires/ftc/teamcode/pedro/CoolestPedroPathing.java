@@ -11,7 +11,7 @@ import com.pedropathing.utils.Timer;
 import java.nio.file.Path;
 
 
-@Autonomous(name = "Coolest Pedro Pathing", group = "Pedro")
+//@Autonomous(name = "Coolest Pedro Pathing", group = "Pedro")
 public class CoolestPedroPathing extends OpMode {
 
     private Follower follower;

@@ -32,7 +32,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * Before running: Constants.create() must return a real Follower. Give the
  * robot about 4 ft of clear floor ahead and to the left.
  */
-@Autonomous(name = "Starter Auto (Pedro)", group = "Pedro")
+//@Autonomous(name = "Starter Auto (Pedro)", group = "Pedro")
 public class StarterAuto extends OpMode {
 
     // ---- Poses: where the robot should be at each point. Change these to make new paths. ----

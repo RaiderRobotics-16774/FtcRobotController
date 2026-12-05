@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
 
-@Autonomous(name = "Wintress Auto", group = "Pedro")
+@Autonomous(name = "Auto_2", group = "Pedro")
 public class auto extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();

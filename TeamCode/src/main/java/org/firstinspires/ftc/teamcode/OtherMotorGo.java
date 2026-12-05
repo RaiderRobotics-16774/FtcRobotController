@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
 
-@TeleOp
+//@TeleOp
 public class OtherMotorGo extends OpMode {
 
     UpDownVroom bench = new UpDownVroom();

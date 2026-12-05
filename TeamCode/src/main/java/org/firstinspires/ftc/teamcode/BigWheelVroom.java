@@ -5,7 +5,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
 
-@TeleOp
+//@TeleOp
+//@Disabled
 public class BigWheelVroom extends OpMode {
     BigWheel bench = new BigWheel();
 

@@ -30,7 +30,7 @@ import java.util.List;
  *
  *
  */
-@Autonomous(name = "Pedro Pathing With AprilTag", group = "Pedro")
+//@Autonomous(name = "Pedro Pathing With AprilTag", group = "Pedro")
 public class PedroPathingWithAprilTag extends OpMode {
 
     private Follower follower;

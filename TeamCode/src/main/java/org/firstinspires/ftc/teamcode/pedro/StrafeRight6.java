@@ -19,7 +19,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * Uses the same Pinpoint + Foresight tuning as everything else (Constants.java),
  * so the distance is measured by the odometry pods, not by guessing motor time.
  */
-@Autonomous(name = "Strafe Right 6in", group = "Pedro")
+//@Autonomous(name = "Strafe Right 6in", group = "Pedro")
 public class StrafeRight6 extends OpMode {
 
     // ---------------- Things you may want to change ----------------

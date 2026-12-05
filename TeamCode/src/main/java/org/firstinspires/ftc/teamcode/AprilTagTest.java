@@ -82,7 +82,7 @@ import java.util.List;
  *
  */
 
-@TeleOp(name="AprilTagTest", group = "Concept")
+//@TeleOp(name="AprilTagTest", group = "Concept")
 //@Disabled
 public class AprilTagTest extends LinearOpMode
 {

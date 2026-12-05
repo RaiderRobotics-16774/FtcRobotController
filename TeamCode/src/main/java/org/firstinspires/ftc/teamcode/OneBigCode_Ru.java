@@ -146,7 +146,7 @@ public class OneBigCode_Ru extends OpMode {
         lastGamepad2B = currentGamepad2B;
 
         if (bigWheelOn) {
-            bigWheel.setMotorSpeed(-0.73);
+            bigWheel.setMotorSpeed(-0.72);
             telemetry.addData("BigWheel", "ON");
         } else {
             bigWheel.setMotorSpeed(0);

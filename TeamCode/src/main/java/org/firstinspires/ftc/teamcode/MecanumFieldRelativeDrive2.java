@@ -52,7 +52,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Bench;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  *
  */
-@TeleOp(name = "Robot: Field Relative Mecanum Drive", group = "Robot")
+//@TeleOp(name = "Robot: Field Relative Mecanum Drive", group = "Robot")
 //@Disabled
 public class MecanumFieldRelativeDrive2 extends OpMode {
     // This declares the four motors needed

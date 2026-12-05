@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 
-@TeleOp
+//@TeleOp
 public class Test extends OpMode {
     Bench bench = new Bench();
 

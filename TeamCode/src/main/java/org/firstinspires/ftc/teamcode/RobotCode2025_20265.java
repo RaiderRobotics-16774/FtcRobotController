@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "RobotCode2025_20265 (Blocks to Java)")
+//@TeleOp(name = "RobotCode2025_20265 (Blocks to Java)")
 public class RobotCode2025_20265 extends LinearOpMode {
 
     private DcMotor Front_Left;
