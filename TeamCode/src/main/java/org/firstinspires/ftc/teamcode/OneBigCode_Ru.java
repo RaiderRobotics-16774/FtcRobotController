@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
 import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
+import org.firstinspires.ftc.teamcode.mechanisms.noodle_wheels;
 
 @TeleOp(name = "One Big Code", group = "Robot")
 public class OneBigCode_Ru extends OpMode {
@@ -27,10 +28,15 @@ public class OneBigCode_Ru extends OpMode {
     private final Bench bench = new Bench();
     private final UpDownVroom upDown = new UpDownVroom();
     private final BigWheel bigWheel = new BigWheel();
+    private final noodle_wheels noodleWheels = new noodle_wheels();
 
     // BigWheel toggle state tracking
     private boolean bigWheelOn = false;
-    private boolean lastGamepad2B = false;
+    private boolean lastGamepad2Y = false;
+
+    // Motor RPM Test settings
+    private final double ticksPerRev = 28.0;
+    private final double targetRPM = -2400.0;
 
     @Override
     public void init() {
@@ -82,10 +88,11 @@ public class OneBigCode_Ru extends OpMode {
         bench.init(hardwareMap);
         upDown.init(hardwareMap);
         bigWheel.init(hardwareMap);
+        noodleWheels.init(hardwareMap);
 
         // Reset toggle state
         bigWheelOn = false;
-        lastGamepad2B = false;
+        lastGamepad2Y = false;
     }
 
     @Override
@@ -107,8 +114,8 @@ public class OneBigCode_Ru extends OpMode {
 
         // --- Mechanism Logic (Gamepad 2) ---
         // CONTROLLER MAP (gamepad 2)
-        //   A  = servo_rot forward        B  = big wheel toggle (ON/OFF)
-        //   X  = servo_rot back           dpad_left = servo_feed
+        //   A  = noodle wheels forward    B  = noodle wheels back
+        //   Y  = big wheel toggle (ON/OFF) dpad_left = servo_feed
         //   LB = silly forward            RB = silly back
         //   dpad_down = UpAndDown down    dpad_up = UpAndDown up
         // Change this map with the team before changing the code below.
@@ -120,13 +127,13 @@ public class OneBigCode_Ru extends OpMode {
             bench.setMotorSpeed(0);
         }
 
-        // Bench Servo ("servo_rot"): A = forward, B = back
-        if (gamepad2.x) {
-            bench.setServoRot(-1.0);
-        } else if (gamepad2.a) {
-            bench.setServoRot(1.0);
+        // Noodle Wheels Motor ("NoodleWheels")
+        if (gamepad2.a) {
+            noodleWheels.setMotorSpeed(1.0);
+        } else if (gamepad2.x) {
+            noodleWheels.setMotorSpeed(-1.0);
         } else {
-            bench.setServoRot(0);
+            noodleWheels.setMotorSpeed(0);
         }
 
         // UpDown Motor ("UpAndDown")
@@ -138,27 +145,29 @@ public class OneBigCode_Ru extends OpMode {
             upDown.setMotorSpeed(0);
         }
 
-        // BigWheel Motor ("massive_wheel")
-        boolean currentGamepad2B = gamepad2.b;
-        if (currentGamepad2B && !lastGamepad2B) {
+        // BigWheel Motor ("massive_wheel") - RPM target mode from MotorRPMTest
+        boolean currentGamepad2Y = gamepad2.y;
+        if (currentGamepad2Y && !lastGamepad2Y) {
             bigWheelOn = !bigWheelOn;
         }
-        lastGamepad2B = currentGamepad2B;
+        lastGamepad2Y = currentGamepad2Y;
 
         if (bigWheelOn) {
-            bigWheel.setMotorSpeed(-0.72);
-            telemetry.addData("BigWheel", "ON");
+            bigWheel.setRPM(targetRPM, ticksPerRev);
+            telemetry.addData("BigWheel", "ON (Target: %.0f, Actual: %.0f)", targetRPM, bigWheel.getRPM(ticksPerRev));
         } else {
             bigWheel.setMotorSpeed(0);
             telemetry.addData("BigWheel", "OFF");
         }
+        telemetry.addData("Target RPM", bigWheelOn ? targetRPM : 0.0);
+        telemetry.addData("Actual RPM", bigWheel.getRPM(ticksPerRev));
 
         // Bench Feed Servo ("servo_feed")
         // Hold X = feed, let go = back to rest. Tune the numbers at the top of Bench.java.
         bench.setServoFeed(gamepad2.dpad_left);
         telemetry.addData("servo_feed", "%s  %s", bench.servoFeedStatus(), gamepad2.dpad_left ? "FEEDING" : "rest");
 
-            // --- Telemetry ---
+        // --- Telemetry ---
         telemetry.addData("Status", "Running");
         if (imu != null) {
             telemetry.addData("Heading", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
@@ -175,14 +184,16 @@ public class OneBigCode_Ru extends OpMode {
                 frontRightDrive != null ? frontRightDrive.getCurrentPosition() : 0,
                 backLeftDrive != null ? backLeftDrive.getCurrentPosition() : 0,
                 backRightDrive != null ? backRightDrive.getCurrentPosition() : 0);
-        telemetry.addData("Mech RPM", "Bench:%.0f UpDown:%.0f BigWheel:%.0f",
+        telemetry.addData("Mech RPM", "Bench:%.0f UpDown:%.0f BigWheel:%.0f Noodle:%.0f",
                 bench.getRPM(),
                 upDown.getRPM(),
-                bigWheel.getRPM());
-        telemetry.addData("Mech Encoders", "Bench:%d UpDown:%d BigWheel:%d",
+                bigWheel.getRPM(),
+                noodleWheels.getRPM());
+        telemetry.addData("Mech Encoders", "Bench:%d UpDown:%d BigWheel:%d Noodle:%d",
                 bench.getCurrentPosition(),
                 upDown.getCurrentPosition(),
-                bigWheel.getCurrentPosition());
+                bigWheel.getCurrentPosition(),
+                noodleWheels.getCurrentPosition());
         telemetry.update();
     }
 

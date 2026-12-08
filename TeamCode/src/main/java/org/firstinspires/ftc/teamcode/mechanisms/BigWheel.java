@@ -6,17 +6,18 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class BigWheel {
 
-    private DcMotor motor;
+    private DcMotorEx motor;
+    public static final double DEFAULT_TICKS_PER_REV = 28.0;
 
     public void init(HardwareMap hwMap) {
         try {
             // Find the motor in the hardware configuration
-            motor = hwMap.get(DcMotor.class, "massive_wheel");
+            motor = hwMap.get(DcMotorEx.class, "massive_wheel");
 
-            // Use RUN_WITHOUT_ENCODER in case the encoder cable is not plugged in
+            // Reset encoder and set zero power behavior
             if (motor != null) {
                 motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-                motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             }
         } catch (Exception ignored) {
@@ -26,7 +27,27 @@ public class BigWheel {
 
     public void setMotorSpeed(double speed) {
         if (motor != null) {
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             motor.setPower(speed);
+        }
+    }
+
+    public void setVelocity(double ticksPerSecond) {
+        if (motor != null) {
+            motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            motor.setVelocity(ticksPerSecond);
+        }
+    }
+
+    public void setRPM(double targetRPM) {
+        setRPM(targetRPM, DEFAULT_TICKS_PER_REV);
+    }
+
+    public void setRPM(double targetRPM, double ticksPerRev) {
+        if (motor != null) {
+            motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            double targetTicksPerSecond = targetRPM * ticksPerRev / 60.0;
+            motor.setVelocity(targetTicksPerSecond);
         }
     }
 
@@ -35,17 +56,17 @@ public class BigWheel {
     }
 
     public double getRPM() {
-        return getRPM(537.7);
+        return getRPM(DEFAULT_TICKS_PER_REV);
     }
 
     public double getRPM(double cpr) {
-        if (motor instanceof DcMotorEx && cpr > 0) {
-            return (((DcMotorEx) motor).getVelocity() / cpr) * 60.0;
+        if (motor != null && cpr > 0) {
+            return (motor.getVelocity() / cpr) * 60.0;
         }
         return 0.0;
     }
 
-    public DcMotor getMotor() {
+    public DcMotorEx getMotor() {
         return motor;
     }
 }

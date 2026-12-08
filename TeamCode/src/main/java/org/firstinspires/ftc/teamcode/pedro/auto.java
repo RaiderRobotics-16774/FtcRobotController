@@ -20,7 +20,7 @@ public class auto extends OpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(34.8835, 12.1444, -90);
+    private final Pose start = poseFactory.of(34.8835, 10.0, -90);
     private final Pose point1 = poseFactory.of(35.04, 10.5844, -90);
     private final Pose point2Start = poseFactory.of(35.04, 10.5844, -90);
     private final Pose point2 = poseFactory.of(60.5398, 10.3718, -90);
@@ -41,6 +41,10 @@ public class auto extends OpMode {
 
     private CRServo servoRotCR;
     private Servo servoRotPos;
+
+    // Motor RPM Test settings
+    private final double ticksPerRev = 28.0;
+    private final double targetRPM = -2400.0;
 
     private enum State {
         PATH1,
@@ -72,7 +76,11 @@ public class auto extends OpMode {
 
 
     private void setBigWheelOnly(boolean active) {
-        bigWheel.setMotorSpeed(active ? -0.73 : 0);
+        if (active) {
+            bigWheel.setRPM(targetRPM, ticksPerRev);
+        } else {
+            bigWheel.setVelocity(0);
+        }
         setServoRot(0);
         bench.setServoFeed(false);
     }
@@ -80,11 +88,11 @@ public class auto extends OpMode {
 
     private void setLauncherFull(boolean active) {
         if (active) {
-            bigWheel.setMotorSpeed(-0.73);
+            bigWheel.setRPM(targetRPM, ticksPerRev);
             setServoRot(-1.0);
             bench.setServoFeed(true);
         } else {
-            bigWheel.setMotorSpeed(0);
+            bigWheel.setVelocity(0);
             setServoRot(0);
             bench.setServoFeed(false);
         }
@@ -215,9 +223,14 @@ public class auto extends OpMode {
         }
 
         Pose pose = follower.pose();
+        boolean isActiveState = (state == State.PATH1 || state == State.HOLD1 || state == State.PATH2 || state == State.HOLD2);
+        double currentTargetRPM = isActiveState ? targetRPM : 0.0;
+        double actualRPM = bigWheel.getRPM(ticksPerRev);
+
         telemetry.addData("State", state);
         telemetry.addData("Timer", "%.1f s", timer.seconds());
-        telemetry.addData("BigWheel Speed", "%.2f", bigWheel.getRPM());
+        telemetry.addData("Target RPM", "%.1f", currentTargetRPM);
+        telemetry.addData("Actual RPM", "%.1f", actualRPM);
         telemetry.addData("X / Y (in)", "%.1f / %.1f", pose.x(), pose.y());
         telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(pose.heading()));
         telemetry.update();
