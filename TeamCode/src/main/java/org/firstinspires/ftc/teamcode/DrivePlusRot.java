@@ -136,9 +136,9 @@ public class DrivePlusRot extends OpMode {
         }
 
         if (gamepad2.left_bumper) {
-            bench.setServoRot(-1.0);
+            bench.setNoodleWheels(-1.0);
         } else {
-            bench.setServoRot(0);
+            bench.setNoodleWheels(0);
         }
     }
 

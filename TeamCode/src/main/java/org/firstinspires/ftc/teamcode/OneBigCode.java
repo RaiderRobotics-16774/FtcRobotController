@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
 import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
+import org.firstinspires.ftc.teamcode.mechanisms.noodle_wheels;
 
 
 public class OneBigCode extends OpMode {
@@ -27,6 +28,7 @@ public class OneBigCode extends OpMode {
     private final Bench bench = new Bench();
     private final UpDownVroom upDown = new UpDownVroom();
     private final BigWheel bigWheel = new BigWheel();
+    private final noodle_wheels noodleWheels = new noodle_wheels();
 
     @Override
     public void init() {
@@ -78,6 +80,7 @@ public class OneBigCode extends OpMode {
         bench.init(hardwareMap);
         upDown.init(hardwareMap);
         bigWheel.init(hardwareMap);
+        noodleWheels.init(hardwareMap);
     }
 
     @Override
@@ -99,7 +102,7 @@ public class OneBigCode extends OpMode {
 
         // --- Mechanism Logic (Gamepad 2) ---
         // CONTROLLER MAP (gamepad 2) -- hold the button, let go = stop
-        //   A  = servo_rot forward        B  = servo_rot back
+        //   A  = noodle wheels forward    B  = noodle wheels back
         //   X  = servo_feed forward       Y  = big wheel forward
         //   LB = silly forward            RB = silly back
         //   LT = UpAndDown negative       RT = UpAndDown positive
@@ -114,13 +117,13 @@ public class OneBigCode extends OpMode {
             bench.setMotorSpeed(0);
         }
 
-        // Bench Servo ("servo_rot"): A = forward, B = back
+        // Noodle Wheels Motor ("NoodleWheels"): A = forward, B = back
         if (gamepad2.a) {
-            bench.setServoRot(1.0);
+            noodleWheels.setMotorSpeed(1.0);
         } else if (gamepad2.b) {
-            bench.setServoRot(-1.0);
+            noodleWheels.setMotorSpeed(-1.0);
         } else {
-            bench.setServoRot(0);
+            noodleWheels.setMotorSpeed(0);
         }
 
         // UpDown Motor ("UpAndDown")
@@ -164,14 +167,16 @@ public class OneBigCode extends OpMode {
                 frontRightDrive != null ? frontRightDrive.getCurrentPosition() : 0,
                 backLeftDrive != null ? backLeftDrive.getCurrentPosition() : 0,
                 backRightDrive != null ? backRightDrive.getCurrentPosition() : 0);
-        telemetry.addData("Mech RPM", "Bench:%.0f UpDown:%.0f BigWheel:%.0f",
+        telemetry.addData("Mech RPM", "Bench:%.0f UpDown:%.0f BigWheel:%.0f Noodle:%.0f",
                 bench.getRPM(),
                 upDown.getRPM(),
-                bigWheel.getRPM());
-        telemetry.addData("Mech Encoders", "Bench:%d UpDown:%d BigWheel:%d",
+                bigWheel.getRPM(),
+                noodleWheels.getRPM());
+        telemetry.addData("Mech Encoders", "Bench:%d UpDown:%d BigWheel:%d Noodle:%d",
                 bench.getCurrentPosition(),
                 upDown.getCurrentPosition(),
-                bigWheel.getCurrentPosition());
+                bigWheel.getCurrentPosition(),
+                noodleWheels.getCurrentPosition());
         telemetry.update();
     }
 

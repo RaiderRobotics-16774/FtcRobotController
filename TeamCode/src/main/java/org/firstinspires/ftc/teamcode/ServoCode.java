@@ -19,10 +19,10 @@ public class ServoCode extends OpMode {
     @Override
     public void loop() {
         if (gamepad1.left_bumper) {
-            bench.setServoRot(1.0);
+            bench.setNoodleWheels(1.0);
         }
         else {
-            bench.setServoRot(0);
+            bench.setNoodleWheels(0);
         }
     }
 }

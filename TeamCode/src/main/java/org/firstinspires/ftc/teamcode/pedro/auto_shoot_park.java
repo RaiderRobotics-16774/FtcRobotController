@@ -7,13 +7,12 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
 import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
+import org.firstinspires.ftc.teamcode.mechanisms.noodle_wheels;
 
 /**
  * auto_shoot_park
@@ -22,7 +21,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
  *   0. LOWER (3.5 s): as soon as Start is pressed, "UpAndDown" lowers at the
  *      teleop speed. This runs on its own timer, at the same time as spin-up.
  *   1. SPIN UP (5 s): the launcher ("massive_wheel") gets up to speed.
- *   2. SHOOT  (10 s): servo_rot and servo_feed run to fire the 4 preloaded
+ *   2. SHOOT  (10 s): noodle wheels and servo_feed run to fire the 4 preloaded
  *      pollen. The launcher keeps spinning the whole time.
  *   3. Everything shuts off, then the robot drives the 4 paths drawn in the
  *      Pedro Pathing Visualizer (visualizer.pedropathing.com).
@@ -30,8 +29,8 @@ import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
  * Coordinates are the visualizer's field coordinates (inches, 0-144).
  * Start: (56, 8) facing 270 degrees. Every path keeps the robot facing 270.
  *
- * Launcher and servo powers match the teleop (OneBigCode):
- *   gamepad2 Y = massive_wheel 0.7, A = servo_rot 1.0, X = servo_feed on.
+ * Launcher and motor powers match the teleop (OneBigCode):
+ *   gamepad2 Y = massive_wheel 0.7, A = noodle wheels 1.0, X = servo_feed on.
  */
 @Autonomous(name = "Auto_1", group = "Pedro")
 public class auto_shoot_park extends OpMode {
@@ -39,10 +38,12 @@ public class auto_shoot_park extends OpMode {
     // ---------------- Things you may want to change ----------------
     public static double SPIN_UP_SECONDS = 5.0;
     public static double SHOOT_SECONDS = 10.0;
-    public static double LAUNCHER_POWER = -0.73;   // same as teleop Y button
-    public static double SERVO_ROT_POWER = -1.0;  // same as teleop A button
     public static double LOWER_SECONDS = 4;
     public static double LOWER_POWER = -0.4;      // same as teleop UpAndDown down (OneBigCode LT)
+
+    // Motor RPM Test settings
+    private final double ticksPerRev = 28.0;
+    private final double targetRPM = -2400.0;
 
     // ---------------- Path from the visualizer ----------------
     private static final double HEADING = Math.toRadians(270);
@@ -63,40 +64,36 @@ public class auto_shoot_park extends OpMode {
     private Follower follower;
     private final BigWheel launcher = new BigWheel();
     private final Bench bench = new Bench();   // used for servo_feed
+    private final noodle_wheels noodleWheels = new noodle_wheels();
     private final UpDownVroom upDown = new UpDownVroom();
     private final ElapsedTime lowerTimer = new ElapsedTime();
     private boolean lowering = false;
 
-    // servo_rot is looked up here (not in Bench) so it works whether the robot
-    // config lists it as a "Continuous Rotation Servo" or a regular "Servo".
-    private CRServo servoRotCR;
-    private Servo servoRotPos;
-
-    private void initServoRot() {
-        try { servoRotCR = hardwareMap.get(CRServo.class, "servo_rot"); } catch (Exception e) { servoRotCR = null; }
-        if (servoRotCR == null) {
-            try { servoRotPos = hardwareMap.get(Servo.class, "servo_rot"); } catch (Exception e) { servoRotPos = null; }
-        }
-    }
-
-    /** power -1..1. For a CR servo set up as a regular Servo, 0.5 = stop, 1.0 = full one way. */
-    private void setServoRot(double power) {
-        if (servoRotCR != null) {
-            servoRotCR.setPower(power);
-        } else if (servoRotPos != null) {
-            servoRotPos.setPosition(0.5 + power / 2.0);
-        }
-    }
-
-    private String servoRotStatus() {
-        if (servoRotCR != null) return "CR Servo";
-        if (servoRotPos != null) return "Servo (used as CR)";
-        return "NOT FOUND (check config name servo_rot)";
-    }
-
     private void setState(State s) {
         state = s;
         stateTimer.reset();
+    }
+
+    private void setBigWheelOnly(boolean active) {
+        if (active) {
+            launcher.setRPM(targetRPM, ticksPerRev);
+        } else {
+            launcher.setVelocity(0);
+        }
+        noodleWheels.setMotorSpeed(0);
+        bench.setServoFeed(false);
+    }
+
+    private void setLauncherFull(boolean active) {
+        if (active) {
+            launcher.setRPM(targetRPM, ticksPerRev);
+            noodleWheels.setMotorSpeed(-1.0);
+            bench.setServoFeed(true);
+        } else {
+            launcher.setVelocity(0);
+            noodleWheels.setMotorSpeed(0);
+            bench.setServoFeed(false);
+        }
     }
 
     private void buildPaths() {
@@ -107,9 +104,7 @@ public class auto_shoot_park extends OpMode {
     }
 
     private void shooterOff() {
-        launcher.setMotorSpeed(0);
-        setServoRot(0);
-        bench.setServoFeed(false);
+        setLauncherFull(false);
     }
 
     @Override
@@ -117,9 +112,9 @@ public class auto_shoot_park extends OpMode {
         follower = Constants.create(hardwareMap);
         launcher.init(hardwareMap);
         bench.init(hardwareMap);
+        noodleWheels.init(hardwareMap);
         upDown.init(hardwareMap);
         upDown.setMotorSpeed(0);
-        initServoRot();
         buildPaths();
         follower.setPose(startPose);
         shooterOff();
@@ -127,7 +122,7 @@ public class auto_shoot_park extends OpMode {
         if (launcher.getMotor() == null) telemetry.addLine("WARNING: massive_wheel not found");
         if (upDown.getMotor() == null) telemetry.addLine("WARNING: UpAndDown not found");
         telemetry.addData("servo_feed", bench.servoFeedStatus());
-        telemetry.addData("servo_rot", servoRotStatus());
+        telemetry.addData("noodle_wheels", noodleWheels.getMotor() != null ? "Found" : "NOT FOUND");
         telemetry.addLine("Place robot at (56, 8) facing 270 deg, 4 pollen loaded.");
         telemetry.update();
     }
@@ -138,7 +133,7 @@ public class auto_shoot_park extends OpMode {
         upDown.setMotorSpeed(LOWER_POWER);   // start lowering right away
         lowering = true;
         lowerTimer.reset();
-        launcher.setMotorSpeed(LAUNCHER_POWER);
+        setBigWheelOnly(true);
         setState(State.SPIN_UP);
     }
 
@@ -155,24 +150,23 @@ public class auto_shoot_park extends OpMode {
 
         switch (state) {
             case SPIN_UP:
-                launcher.setMotorSpeed(LAUNCHER_POWER);
+                setBigWheelOnly(true);
                 if (stateTimer.seconds() >= SPIN_UP_SECONDS) {
                     setState(State.SHOOT);
                 }
                 break;
 
             case SHOOT:
-                launcher.setMotorSpeed(LAUNCHER_POWER);
-                setServoRot(SERVO_ROT_POWER);
-                bench.setServoFeed(true);
+                setLauncherFull(true);
                 if (stateTimer.seconds() >= SHOOT_SECONDS) {
-                    shooterOff();
+                    setLauncherFull(false);
                     follower.follow(path1);
                     setState(State.PATH1);
                 }
                 break;
 
             case PATH1:
+                setLauncherFull(false);
                 if (follower.atParametricEnd()) {
                     follower.follow(path2);
                     setState(State.PATH2);
@@ -180,6 +174,7 @@ public class auto_shoot_park extends OpMode {
                 break;
 
             case PATH2:
+                setLauncherFull(false);
                 if (follower.atParametricEnd()) {
                     follower.follow(path3);
                     setState(State.PATH3);
@@ -187,6 +182,7 @@ public class auto_shoot_park extends OpMode {
                 break;
 
             case PATH3:
+                setLauncherFull(false);
                 if (follower.atParametricEnd()) {
                     follower.follow(path4);
                     setState(State.PATH4);
@@ -194,21 +190,26 @@ public class auto_shoot_park extends OpMode {
                 break;
 
             case PATH4:
+                setLauncherFull(false);
                 if (follower.atParametricEnd()) {
                     setState(State.DONE);
                 }
                 break;
 
             case DONE:
-                // Parked. Pedro holds the final spot until Stop.
+                setLauncherFull(false);
                 break;
         }
 
         Pose pose = follower.pose();
+        boolean isActiveState = (state == State.SPIN_UP || state == State.SHOOT);
+        double currentTargetRPM = isActiveState ? targetRPM : 0.0;
+        double actualRPM = launcher.getRPM(ticksPerRev);
+
         telemetry.addData("State", "%s  (%.1f s)", state, stateTimer.seconds());
         telemetry.addData("UpAndDown", lowering ? "LOWERING" : "stopped");
-        telemetry.addData("Launcher RPM", "%.0f", launcher.getRPM());
-        telemetry.addData("servo_rot", "%s  %s", servoRotStatus(), state == State.SHOOT ? "ON" : "off");
+        telemetry.addData("Target RPM", "%.1f", currentTargetRPM);
+        telemetry.addData("Actual RPM", "%.1f", actualRPM);
         telemetry.addData("X / Y (in)", "%.1f / %.1f", pose.x(), pose.y());
         telemetry.addData("Heading (deg)", "%.1f", Math.toDegrees(pose.heading()));
         telemetry.update();
@@ -216,7 +217,7 @@ public class auto_shoot_park extends OpMode {
 
     @Override
     public void stop() {
-        shooterOff();
+        setLauncherFull(false);
         upDown.setMotorSpeed(0);
         if (follower != null) follower.stop();
     }

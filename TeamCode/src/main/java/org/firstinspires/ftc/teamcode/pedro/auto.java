@@ -8,12 +8,11 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
+import org.firstinspires.ftc.teamcode.mechanisms.noodle_wheels;
 
 @Autonomous(name = "Auto_2", group = "Pedro")
 public class auto extends OpMode {
@@ -37,10 +36,8 @@ public class auto extends OpMode {
     private Follower follower;
     private final BigWheel bigWheel = new BigWheel();
     private final Bench bench = new Bench();
+    private final noodle_wheels noodleWheels = new noodle_wheels();
     private final ElapsedTime timer = new ElapsedTime();
-
-    private CRServo servoRotCR;
-    private Servo servoRotPos;
 
     // Motor RPM Test settings
     private final double ticksPerRev = 28.0;
@@ -59,29 +56,13 @@ public class auto extends OpMode {
 
     private State state = State.PATH1;
 
-    private void initServoRot() {
-        try { servoRotCR = hardwareMap.get(CRServo.class, "servo_rot"); } catch (Exception e) { servoRotCR = null; }
-        if (servoRotCR == null) {
-            try { servoRotPos = hardwareMap.get(Servo.class, "servo_rot"); } catch (Exception e) { servoRotPos = null; }
-        }
-    }
-
-    private void setServoRot(double power) {
-        if (servoRotCR != null) {
-            servoRotCR.setPower(power);
-        } else if (servoRotPos != null) {
-            servoRotPos.setPosition(0.5 + power / 2.0);
-        }
-    }
-
-
     private void setBigWheelOnly(boolean active) {
         if (active) {
             bigWheel.setRPM(targetRPM, ticksPerRev);
         } else {
             bigWheel.setVelocity(0);
         }
-        setServoRot(0);
+        noodleWheels.setMotorSpeed(0);
         bench.setServoFeed(false);
     }
 
@@ -89,11 +70,11 @@ public class auto extends OpMode {
     private void setLauncherFull(boolean active) {
         if (active) {
             bigWheel.setRPM(targetRPM, ticksPerRev);
-            setServoRot(-1.0);
+            noodleWheels.setMotorSpeed(-1.0);
             bench.setServoFeed(true);
         } else {
             bigWheel.setVelocity(0);
-            setServoRot(0);
+            noodleWheels.setMotorSpeed(0);
             bench.setServoFeed(false);
         }
     }
@@ -131,7 +112,7 @@ public class auto extends OpMode {
         follower = Constants.create(hardwareMap);
         bigWheel.init(hardwareMap);
         bench.init(hardwareMap);
-        initServoRot();
+        noodleWheels.init(hardwareMap);
         buildPaths();
         setLauncherFull(false);
         if (follower != null) {

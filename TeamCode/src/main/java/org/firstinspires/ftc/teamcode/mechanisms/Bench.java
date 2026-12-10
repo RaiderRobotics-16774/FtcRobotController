@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class Bench {
     private DcMotor motor;
-    private CRServo servoRot;
+    private noodle_wheels noodleWheels;
 
     // servoFeed (config name "servo_feed"): works whether it is set up in the robot configuration as a
     // regular "Servo" (moves to a position) or a "Continuous Rotation Servo" (spins).
@@ -39,11 +39,8 @@ public class Bench {
             motor = null;
         }
 
-        try {
-            servoRot = hwMap.get(CRServo.class, "servo_rot");
-        } catch (Exception ignored) {
-            servoRot = null;
-        }
+        noodleWheels = new noodle_wheels();
+        noodleWheels.init(hwMap);
 
         // Try regular servo first, then continuous rotation servo.
         // The config name is "servo_feed"; "servoFeed" is still accepted as a backup.
@@ -92,10 +89,14 @@ public class Bench {
         return motor;
     }
 
-    public void setServoRot(double power) {
-        if (servoRot != null) {
-            servoRot.setPower(power);
+    public void setNoodleWheels(double power) {
+        if (noodleWheels != null) {
+            noodleWheels.setMotorSpeed(power);
         }
+    }
+
+    public void setServoRot(double power) {
+        setNoodleWheels(power);
     }
 
     /** true = feed (push position / spin), false = rest (rest position / stop). */
