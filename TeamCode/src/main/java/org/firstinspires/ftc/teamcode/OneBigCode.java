@@ -30,6 +30,14 @@ public class OneBigCode extends OpMode {
     private final BigWheel bigWheel = new BigWheel();
     private final noodle_wheels noodleWheels = new noodle_wheels();
 
+    // BigWheel toggle state tracking
+    private boolean bigWheelOn = false;
+    private boolean lastGamepad2Y = false;
+
+    // Motor RPM Test settings
+    private final double ticksPerRev = 28.0;
+    private final double targetRPM = -2400.0;
+
     @Override
     public void init() {
         // Initialize drivetrain motors with fallbacks for alternative naming conventions
@@ -135,13 +143,18 @@ public class OneBigCode extends OpMode {
             upDown.setMotorSpeed(0);
         }
 
-        // BigWheel Motor ("massive_wheel")
-        // Hold Y = forward, let go = stop. No reverse. (If it spins the wrong way, change 1.0 to -1.0.)
-        if (gamepad2.y) {
-            bigWheel.setMotorSpeed(0.7);
-            telemetry.addData("BigWheel", "ON");
+        // BigWheel Motor ("massive_wheel") - RPM target mode
+        boolean currentGamepad2Y = gamepad2.y;
+        if (currentGamepad2Y && !lastGamepad2Y) {
+            bigWheelOn = !bigWheelOn;
+        }
+        lastGamepad2Y = currentGamepad2Y;
+
+        if (bigWheelOn) {
+            bigWheel.setRPM(targetRPM, ticksPerRev);
+            telemetry.addData("BigWheel", "ON (Target: %.0f, Actual: %.0f)", targetRPM, bigWheel.getRPM(ticksPerRev));
         } else {
-            bigWheel.setMotorSpeed(0);
+            bigWheel.setVelocity(0);
             telemetry.addData("BigWheel", "OFF");
         }
 

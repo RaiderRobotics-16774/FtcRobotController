@@ -93,6 +93,11 @@ public class OneBigCode_Ru extends OpMode {
         // Reset toggle state
         bigWheelOn = false;
         lastGamepad2Y = false;
+        bigWheel.setVelocity(0);
+        telemetry.addData("BigWheel", "OFF");
+        telemetry.addData("Target RPM", 0.0);
+        telemetry.addData("Actual RPM", bigWheel.getRPM(ticksPerRev));
+
     }
 
     @Override
@@ -161,11 +166,10 @@ public class OneBigCode_Ru extends OpMode {
             bigWheel.setRPM(targetRPM, ticksPerRev);
             telemetry.addData("BigWheel", "ON (Target: %.0f, Actual: %.0f)", targetRPM, bigWheel.getRPM(ticksPerRev));
         } else {
-            bigWheel.setMotorSpeed(0);
+            bigWheel.setVelocity(0);
             telemetry.addData("BigWheel", "OFF");
         }
-        telemetry.addData("Target RPM", bigWheelOn ? targetRPM : 0.0);
-        telemetry.addData("Actual RPM", bigWheel.getRPM(ticksPerRev));
+
 
         // Bench Feed Servo ("servo_feed")
         // Hold X = feed, let go = back to rest. Tune the numbers at the top of Bench.java.
