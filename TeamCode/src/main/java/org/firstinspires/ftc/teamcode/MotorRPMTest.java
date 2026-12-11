@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-@TeleOp(name = "Motor RPM Test", group = "Test")
+
 public class MotorRPMTest extends LinearOpMode {
     private DcMotorEx motor;
 
