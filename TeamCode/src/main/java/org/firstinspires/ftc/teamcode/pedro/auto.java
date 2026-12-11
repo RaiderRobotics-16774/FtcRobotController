@@ -12,10 +12,14 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.Bench;
 import org.firstinspires.ftc.teamcode.mechanisms.BigWheel;
+import org.firstinspires.ftc.teamcode.mechanisms.UpDownVroom;
 import org.firstinspires.ftc.teamcode.mechanisms.noodle_wheels;
 
 @Autonomous(name = "Auto_2", group = "Pedro")
 public class auto extends OpMode {
+
+    public static double LOWER_SECONDS = 5;
+    public static double LOWER_POWER = -0.4;      // same as teleop UpAndDown down (OneBigCode LT)
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -37,7 +41,10 @@ public class auto extends OpMode {
     private final BigWheel bigWheel = new BigWheel();
     private final Bench bench = new Bench();
     private final noodle_wheels noodleWheels = new noodle_wheels();
+    private final UpDownVroom upDown = new UpDownVroom();
     private final ElapsedTime timer = new ElapsedTime();
+    private final ElapsedTime lowerTimer = new ElapsedTime();
+    private boolean lowering = false;
 
     // Motor RPM Test settings
     private final double ticksPerRev = 28.0;
@@ -113,11 +120,14 @@ public class auto extends OpMode {
         bigWheel.init(hardwareMap);
         bench.init(hardwareMap);
         noodleWheels.init(hardwareMap);
+        upDown.init(hardwareMap);
+        upDown.setMotorSpeed(0);
         buildPaths();
         setLauncherFull(false);
         if (follower != null) {
             follower.setPose(start);
         }
+        if (upDown.getMotor() == null) telemetry.addLine("WARNING: UpAndDown not found");
     }
 
     @Override
@@ -128,6 +138,9 @@ public class auto extends OpMode {
             state = State.PATH1;
             timer.reset();
         }
+        upDown.setMotorSpeed(LOWER_POWER);   // start lowering right away
+        lowering = true;
+        lowerTimer.reset();
     }
 
     @Override
@@ -135,6 +148,12 @@ public class auto extends OpMode {
         if (follower == null) return;
 
         follower.update();
+
+        // Lower UpAndDown for LOWER_SECONDS after Start, independent of the state below.
+        if (lowering && lowerTimer.seconds() >= LOWER_SECONDS) {
+            upDown.setMotorSpeed(0);
+            lowering = false;
+        }
 
         switch (state) {
             case PATH1:
@@ -209,6 +228,7 @@ public class auto extends OpMode {
         double actualRPM = bigWheel.getRPM(ticksPerRev);
 
         telemetry.addData("State", state);
+        telemetry.addData("UpAndDown", lowering ? "LOWERING" : "stopped");
         telemetry.addData("Timer", "%.1f s", timer.seconds());
         telemetry.addData("Target RPM", "%.1f", currentTargetRPM);
         telemetry.addData("Actual RPM", "%.1f", actualRPM);
@@ -220,6 +240,7 @@ public class auto extends OpMode {
     @Override
     public void stop() {
         setLauncherFull(false);
+        upDown.setMotorSpeed(0);
         if (follower != null) follower.stop();
     }
 }

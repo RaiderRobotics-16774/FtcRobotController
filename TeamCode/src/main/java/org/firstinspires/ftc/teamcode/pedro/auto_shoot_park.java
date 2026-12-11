@@ -38,7 +38,7 @@ public class auto_shoot_park extends OpMode {
     // ---------------- Things you may want to change ----------------
     public static double SPIN_UP_SECONDS = 5.0;
     public static double SHOOT_SECONDS = 10.0;
-    public static double LOWER_SECONDS = 4;
+    public static double LOWER_SECONDS = 5;
     public static double LOWER_POWER = -0.4;      // same as teleop UpAndDown down (OneBigCode LT)
 
     // Motor RPM Test settings
